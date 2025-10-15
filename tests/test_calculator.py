@@ -89,4 +89,94 @@ class TestCalculator:
         """Test max input value validation"""
         calc = Calculator()
         with pytest.raises(ValidationError):
-            calc.calculate('add', 2000000, 3)
+            calc.calculate('add', 2000000, 3) 
+    
+    def test_show_history_empty(self, capsys):
+        """Test showing empty history"""
+        calc = Calculator()
+        calc.show_history()
+        captured = capsys.readouterr()
+        assert "No calculations in history" in captured.out
+    
+    def test_show_history_with_calculations(self, capsys):
+        """Test showing history with calculations"""
+        calc = Calculator()
+        calc.calculate('add', 5, 3)
+        calc.show_history()
+        captured = capsys.readouterr()
+        assert "Calculation History" in captured.out
+        assert "Add" in captured.out
+    
+    def test_save_history(self, capsys):
+        """Test manually saving history"""
+        calc = Calculator()
+        calc.calculate('add', 5, 3)
+        calc.save_history()
+        captured = capsys.readouterr()
+        assert "History saved" in captured.out
+    
+    def test_load_history_file_not_found(self, capsys):
+        """Test loading history when file doesn't exist"""
+        calc = Calculator()
+        calc.load_history()
+        captured = capsys.readouterr()
+        assert "Error loading history" in captured.out
+    
+    def test_load_history_file_not_found(self, capsys, tmp_path):
+        """Test loading history when file doesn't exist"""
+        calc = Calculator()
+        # Override history directory to use temporary path
+        calc.config.history_dir = str(tmp_path / "nonexistent")
+        calc.load_history()
+        captured = capsys.readouterr()
+        assert "Error loading history" in captured.out
+    
+    def test_show_help(self, capsys):
+        """Test help menu display"""
+        calc = Calculator()
+        calc.show_help()
+        captured = capsys.readouterr()
+        assert "Calculator Commands" in captured.out
+        assert "add" in captured.out
+        assert "history" in captured.out
+    
+    def test_clear_history_output(self, capsys):
+        """Test clear history output"""
+        calc = Calculator()
+        calc.calculate('add', 5, 3)
+        calc.clear_history()
+        captured = capsys.readouterr()
+        assert "History cleared" in captured.out
+    
+    def test_undo_nothing_to_undo(self, capsys):
+        """Test undo with nothing to undo output"""
+        calc = Calculator()
+        calc.undo()
+        captured = capsys.readouterr()
+        assert "Nothing to undo" in captured.out
+    
+    def test_redo_nothing_to_redo(self, capsys):
+        """Test redo with nothing to redo output"""
+        calc = Calculator()
+        calc.redo()
+        captured = capsys.readouterr()
+        assert "Nothing to redo" in captured.out
+    
+    def test_undo_success_output(self, capsys):
+        """Test undo success message"""
+        calc = Calculator()
+        calc.calculate('add', 5, 3)
+        calc.calculate('multiply', 2, 4)
+        calc.undo()
+        captured = capsys.readouterr()
+        assert "Undo successful" in captured.out
+    
+    def test_redo_success_output(self, capsys):
+        """Test redo success message"""
+        calc = Calculator()
+        calc.calculate('add', 5, 3)
+        calc.calculate('multiply', 2, 4)
+        calc.undo()
+        calc.redo()
+        captured = capsys.readouterr()
+        assert "Redo successful" in captured.out
