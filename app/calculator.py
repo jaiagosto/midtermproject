@@ -1,5 +1,7 @@
 """Main calculator class with REPL interface"""
 
+from colorama import Fore, Style, init
+init(autoreset=True)
 from app.calculation import CalculationFactory
 from app.history import CalculationHistory, LoggingObserver, AutoSaveObserver
 from app.calculator_memento import CalculatorCaretaker
@@ -124,59 +126,59 @@ class Calculator:
         print("  exit - Exit calculator")
         print()
     
-    def repl(self): # pragma: no cover
+    def repl(self):  # pragma: no cover
         """Run REPL interface"""
-        print("Calculator started. Type 'help' for commands.")
-        
+        print(f"{Fore.CYAN}Calculator started. Type 'help' for commands.{Style.RESET_ALL}")
+    
         while True:
             try:
-                user_input = input("\nCalculator> ").strip().lower()
-                
+                user_input = input(f"\n{Fore.GREEN}Calculator> {Style.RESET_ALL}").strip().lower()
+            
                 if not user_input:
                     continue
-                
+            
                 parts = user_input.split()
                 command = parts[0]
-                
+            
                 if command == 'exit':
-                    print("Goodbye!")
+                    print(f"{Fore.GREEN}Goodbye!{Style.RESET_ALL}")
                     break
-                
+            
                 elif command == 'help':
                     self.show_help()
-                
+            
                 elif command == 'history':
                     self.show_history()
-                
+            
                 elif command == 'clear':
                     self.clear_history()
-                
+            
                 elif command == 'undo':
                     self.undo()
-                
+            
                 elif command == 'redo':
                     self.redo()
-                
+            
                 elif command == 'save':
                     self.save_history()
-                
+            
                 elif command == 'load':
                     self.load_history()
-                
+            
                 elif command in CalculationFactory.get_operations():
                     if len(parts) != 3:
-                        print("Usage: <operation> <num1> <num2>")
+                        print(f"{Fore.BLUE}Usage: <operation> <num1> <num2>{Style.RESET_ALL}")
                         continue
-                    
-                    result = self.calculate(command, parts[1], parts[2])
-                    print(f"Result: {result}")
                 
+                    result = self.calculate(command, parts[1], parts[2])
+                    print(f"{Fore.CYAN}Result: {result}{Style.RESET_ALL}")
+            
                 else:
-                    print(f"Unknown command: {command}. Type 'help' for commands.")
-            
+                    print(f"{Fore.YELLOW}Unknown command: {command}. Type 'help' for commands.{Style.RESET_ALL}")
+        
             except KeyboardInterrupt:
-                print("\nGoodbye!")
+                print(f"\n{Fore.GREEN}Goodbye!{Style.RESET_ALL}")
                 break
-            
+        
             except Exception as e:
-                print(f"Error: {str(e)}")
+                print(f"{Fore.RED}Error: {str(e)}{Style.RESET_ALL}")
