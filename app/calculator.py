@@ -34,9 +34,6 @@ class Calculator:
             a = InputValidator.validate_number(a, self.config.max_input_value)
             b = InputValidator.validate_number(b, self.config.max_input_value)
             
-            # Save state before calculation
-            self.caretaker.save(self.history_manager.get_history())
-            
             # Create and execute calculation
             calc = CalculationFactory.create_calculation(operation, a, b)
             result = calc.execute()
@@ -47,6 +44,9 @@ class Calculator:
             
             # Add to history
             self.history_manager.add_calculation(calc)
+            
+            # Save state AFTER calculation for undo
+            self.caretaker.save(self.history_manager.get_history())
             
             return result
             
@@ -78,7 +78,7 @@ class Calculator:
             print("Nothing to undo")
             return
         
-        self.history_manager.history = previous_state
+        self.history_manager.history = previous_state.copy()
         print("Undo successful")
     
     def redo(self):
@@ -88,7 +88,7 @@ class Calculator:
             print("Nothing to redo")
             return
         
-        self.history_manager.history = next_state
+        self.history_manager.history = next_state.copy()
         print("Redo successful")
     
     def save_history(self):

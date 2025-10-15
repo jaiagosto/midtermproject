@@ -4,11 +4,11 @@ class CalculatorMemento:
     """Stores calculator state for undo/redo"""
     
     def __init__(self, history):
-        self._history = history.copy()
+        self._history = [calc for calc in history]
     
     def get_state(self):
         """Get saved state"""
-        return self._history
+        return [calc for calc in self._history]
 
 class CalculatorCaretaker:
     """Manages calculator states for undo/redo"""
@@ -24,19 +24,20 @@ class CalculatorCaretaker:
         self.redo_stack.clear()
     
     def undo(self):
-        """Undo last operation"""
-        if not self.undo_stack:
+        """Undo last operation - return the previous state"""
+        if len(self.undo_stack) <= 1:
             return None
         
-        memento = self.undo_stack.pop()
-        self.redo_stack.append(memento)
-        return memento.get_state()
+        current_state = self.undo_stack.pop()
+        self.redo_stack.append(current_state)
+        
+        return self.undo_stack[-1].get_state()
     
     def redo(self):
         """Redo last undone operation"""
         if not self.redo_stack:
             return None
         
-        memento = self.redo_stack.pop()
-        self.undo_stack.append(memento)
-        return memento.get_state()
+        state_to_restore = self.redo_stack.pop()
+        self.undo_stack.append(state_to_restore)
+        return state_to_restore.get_state()
