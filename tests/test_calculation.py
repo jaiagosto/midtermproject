@@ -80,3 +80,21 @@ class TestCalculations:
         assert '5' in str(calc)
         assert '3' in str(calc)
         assert '8' in str(calc)
+
+    def test_calculation_timestamp(self):
+        """Test calculation has timestamp"""
+        calc = CalculationFactory.create_calculation('add', 5, 3)
+        assert calc.timestamp is not None
+    
+    def test_root_calculation(self):
+        """Test root calculation"""
+        calc = CalculationFactory.create_calculation('root', 8, 3)
+        result = calc.execute()
+        assert result == 2
+
+    def test_calculation_before_execute(self):
+        """Test calculation result is None before execute"""
+        calc = CalculationFactory.create_calculation('add', 5, 3)
+        assert calc.result is None
+        calc.execute()
+        assert calc.result == 8
