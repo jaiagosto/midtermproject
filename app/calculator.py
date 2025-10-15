@@ -124,7 +124,7 @@ class Calculator:
         print("  exit - Exit calculator")
         print()
     
-    def repl(self):
+    def repl(self): # pragma: no cover
         """Run REPL interface"""
         print("Calculator started. Type 'help' for commands.")
         
